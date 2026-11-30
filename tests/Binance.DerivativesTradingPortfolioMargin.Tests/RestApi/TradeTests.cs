@@ -16,7 +16,77 @@ namespace Binance.DerivativesTradingPortfolioMargin.Tests.RestApi.Trade;
 public class TradeApiTests
 {
     private static DerivativesTradingPortfolioMarginRestApi Client(Loopback server) =>
-        new(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0 });
+        new(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0, Timeout = TimeSpan.FromSeconds(30) });
+
+    [Fact]
+    public async Task CancelAllCmAlgoOpenOrdersAsync()
+    {
+        const string example = """""{"code":200,"msg":"The operation of cancel all open order is done."}""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new CancelAllCmAlgoOpenOrdersRequest
+        {
+            Symbol = "BTCUSD_PERP",
+        };
+
+        var response = await client.CancelAllCmAlgoOpenOrdersAsync(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("DELETE", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/allOpenOrders", seen.Path);
+        Assert.Equal("BTCUSD_PERP", seen.Param("symbol"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task CancelAllCmAlgoOpenOrdersWithOptionalParametersAsync()
+    {
+        const string example = """""{"code":200,"msg":"The operation of cancel all open order is done."}""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new CancelAllCmAlgoOpenOrdersRequest
+        {
+            Symbol = "BTCUSD_PERP",
+            RecvWindow = 5000L,
+        };
+
+        var response = await client.CancelAllCmAlgoOpenOrdersAsync(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("DELETE", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/allOpenOrders", seen.Path);
+        Assert.Equal("BTCUSD_PERP", seen.Param("symbol"));
+        Assert.Equal("5000", seen.Param("recvWindow"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task CancelAllCmAlgoOpenOrdersBadRequestAsync()
+    {
+        using var server = new Loopback(_ => Loopback.BadRequest);
+        using var client = Client(server);
+        var request = new CancelAllCmAlgoOpenOrdersRequest
+        {
+            Symbol = "BTCUSD_PERP",
+        };
+
+        var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.CancelAllCmAlgoOpenOrdersAsync(request));
+
+        Assert.Equal(400, error.HttpStatus);
+        Assert.Equal(-1102, error.Code);
+    }
 
     [Fact]
     public async Task CancelAllCmOpenConditionalOrdersAsync()
@@ -293,6 +363,68 @@ public class TradeApiTests
         };
 
         var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.CancelAllUmOpenOrdersAsync(request));
+
+        Assert.Equal(400, error.HttpStatus);
+        Assert.Equal(-1102, error.Code);
+    }
+
+    [Fact]
+    public async Task CancelCmAlgoOrderAsync()
+    {
+        const string example = """""{"complete":true}""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var response = await client.CancelCmAlgoOrderAsync();
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("DELETE", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/order", seen.Path);
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task CancelCmAlgoOrderWithOptionalParametersAsync()
+    {
+        const string example = """""{"complete":true}""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new CancelCmAlgoOrderRequest
+        {
+            AlgoId = 2146760L,
+            ClientAlgoId = "6B2I9XVcJpCjqPAJ4YoFX7",
+            RecvWindow = 5000L,
+        };
+
+        var response = await client.CancelCmAlgoOrderAsync(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("DELETE", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/order", seen.Path);
+        Assert.Equal("2146760", seen.Param("algoId"));
+        Assert.Equal("6B2I9XVcJpCjqPAJ4YoFX7", seen.Param("clientAlgoId"));
+        Assert.Equal("5000", seen.Param("recvWindow"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task CancelCmAlgoOrderBadRequestAsync()
+    {
+        using var server = new Loopback(_ => Loopback.BadRequest);
+        using var client = Client(server);
+
+        var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.CancelCmAlgoOrderAsync());
 
         Assert.Equal(400, error.HttpStatus);
         Assert.Equal(-1102, error.Code);
@@ -1649,6 +1781,121 @@ public class TradeApiTests
     }
 
     [Fact]
+    public async Task NewCmAlgoOrderAsync()
+    {
+        const string example = """""{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"NEW","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"activatePrice":"","callbackRate":"","createTime":1750485492076,"updateTime":1750485492076,"triggerTime":0,"goodTillDate":0}""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new NewCmAlgoOrderRequest
+        {
+            AlgoType = NewCmAlgoOrderAlgoType.Conditional,
+            Symbol = "BTCUSD_PERP",
+            Side = NewCmAlgoOrderSide.Buy,
+            Type = NewCmAlgoOrderType.Stop,
+        };
+
+        var response = await client.NewCmAlgoOrderAsync(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("POST", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/order", seen.Path);
+        Assert.Equal("CONDITIONAL", seen.Param("algoType"));
+        Assert.Equal("BTCUSD_PERP", seen.Param("symbol"));
+        Assert.Equal("BUY", seen.Param("side"));
+        Assert.Equal("STOP", seen.Param("type"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task NewCmAlgoOrderWithOptionalParametersAsync()
+    {
+        const string example = """""{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"NEW","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"activatePrice":"","callbackRate":"","createTime":1750485492076,"updateTime":1750485492076,"triggerTime":0,"goodTillDate":0}""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new NewCmAlgoOrderRequest
+        {
+            AlgoType = NewCmAlgoOrderAlgoType.Conditional,
+            Symbol = "BTCUSD_PERP",
+            Side = NewCmAlgoOrderSide.Buy,
+            Type = NewCmAlgoOrderType.Stop,
+            PositionSide = NewCmAlgoOrderPositionSide.Both,
+            TimeInForce = NewCmAlgoOrderTimeInForce.Ioc,
+            Quantity = 1m,
+            Price = 750.000m,
+            TriggerPrice = 750.000m,
+            WorkingType = NewCmAlgoOrderWorkingType.MarkPrice,
+            PriceMatch = NewCmAlgoOrderPriceMatch.Opponent,
+            ClosePosition = NewCmAlgoOrderClosePosition.True,
+            PriceProtect = NewCmAlgoOrderPriceProtect.True,
+            ReduceOnly = NewCmAlgoOrderReduceOnly.True,
+            ActivatePrice = 700m,
+            CallbackRate = 1m,
+            ClientAlgoId = "6B2I9XVcJpCjqPAJ4YoFX7",
+            NewOrderRespType = NewCmAlgoOrderNewOrderRespType.Ack,
+            SelfTradePreventionMode = NewCmAlgoOrderSelfTradePreventionMode.None,
+            RecvWindow = 5000L,
+        };
+
+        var response = await client.NewCmAlgoOrderAsync(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("POST", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/order", seen.Path);
+        Assert.Equal("CONDITIONAL", seen.Param("algoType"));
+        Assert.Equal("BTCUSD_PERP", seen.Param("symbol"));
+        Assert.Equal("BUY", seen.Param("side"));
+        Assert.Equal("STOP", seen.Param("type"));
+        Assert.Equal("BOTH", seen.Param("positionSide"));
+        Assert.Equal("IOC", seen.Param("timeInForce"));
+        Assert.Equal("1", seen.Param("quantity"));
+        Assert.Equal("750.000", seen.Param("price"));
+        Assert.Equal("750.000", seen.Param("triggerPrice"));
+        Assert.Equal("MARK_PRICE", seen.Param("workingType"));
+        Assert.Equal("OPPONENT", seen.Param("priceMatch"));
+        Assert.Equal("true", seen.Param("closePosition"));
+        Assert.Equal("true", seen.Param("priceProtect"));
+        Assert.Equal("true", seen.Param("reduceOnly"));
+        Assert.Equal("700", seen.Param("activatePrice"));
+        Assert.Equal("1", seen.Param("callbackRate"));
+        Assert.Equal("6B2I9XVcJpCjqPAJ4YoFX7", seen.Param("clientAlgoId"));
+        Assert.Equal("ACK", seen.Param("newOrderRespType"));
+        Assert.Equal("NONE", seen.Param("selfTradePreventionMode"));
+        Assert.Equal("5000", seen.Param("recvWindow"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task NewCmAlgoOrderBadRequestAsync()
+    {
+        using var server = new Loopback(_ => Loopback.BadRequest);
+        using var client = Client(server);
+        var request = new NewCmAlgoOrderRequest
+        {
+            AlgoType = NewCmAlgoOrderAlgoType.Conditional,
+            Symbol = "BTCUSD_PERP",
+            Side = NewCmAlgoOrderSide.Buy,
+            Type = NewCmAlgoOrderType.Stop,
+        };
+
+        var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.NewCmAlgoOrderAsync(request));
+
+        Assert.Equal(400, error.HttpStatus);
+        Assert.Equal(-1102, error.Code);
+    }
+
+    [Fact]
     public async Task NewCmConditionalOrderAsync()
     {
         const string example = """""{"newClientStrategyId":"testOrder","strategyId":123445,"strategyStatus":"NEW","strategyType":"TRAILING_STOP_MARKET","origQty":"10","price":"0","reduceOnly":false,"side":"BUY","positionSide":"SHORT","stopPrice":"9300","symbol":"BTCUSD_200925","pair":"BTCUSD","timeInForce":"GTC","activatePrice":"9020","priceRate":"0.3","bookTime":1566818724710,"updateTime":1566818724722,"workingType":"CONTRACT_PRICE","priceProtect":false}""""";
@@ -2304,6 +2551,70 @@ public class TradeApiTests
     }
 
     [Fact]
+    public async Task QueryAllCurrentCmOpenAlgoOrdersAsync()
+    {
+        const string example = """""[{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"NEW","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750485492076,"triggerTime":0,"goodTillDate":0}]""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var response = await client.QueryAllCurrentCmOpenAlgoOrdersAsync();
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("GET", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/openAlgoOrders", seen.Path);
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task QueryAllCurrentCmOpenAlgoOrdersWithOptionalParametersAsync()
+    {
+        const string example = """""[{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"NEW","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750485492076,"triggerTime":0,"goodTillDate":0}]""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new QueryAllCurrentCmOpenAlgoOrdersRequest
+        {
+            AlgoType = "CONDITIONAL",
+            Symbol = "BTCUSD_PERP",
+            AlgoId = 2146760L,
+            RecvWindow = 5000L,
+        };
+
+        var response = await client.QueryAllCurrentCmOpenAlgoOrdersAsync(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("GET", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/openAlgoOrders", seen.Path);
+        Assert.Equal("CONDITIONAL", seen.Param("algoType"));
+        Assert.Equal("BTCUSD_PERP", seen.Param("symbol"));
+        Assert.Equal("2146760", seen.Param("algoId"));
+        Assert.Equal("5000", seen.Param("recvWindow"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task QueryAllCurrentCmOpenAlgoOrdersBadRequestAsync()
+    {
+        using var server = new Loopback(_ => Loopback.BadRequest);
+        using var client = Client(server);
+
+        var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.QueryAllCurrentCmOpenAlgoOrdersAsync());
+
+        Assert.Equal(400, error.HttpStatus);
+        Assert.Equal(-1102, error.Code);
+    }
+
+    [Fact]
     public async Task QueryAllCurrentCmOpenConditionalOrdersAsync()
     {
         const string example = """""[{"newClientStrategyId":"abc","strategyId":123445,"strategyStatus":"NEW","strategyType":"TRAILING_STOP_MARKET","origQty":"0.40","price":"0","reduceOnly":false,"side":"BUY","positionSide":"SHORT","stopPrice":"9300","symbol":"BTCUSD","bookTime":1566818724710,"updateTime":1566818724722,"timeInForce":"GTC","activatePrice":"9020","priceRate":"0.3"}]""""";
@@ -2706,6 +3017,84 @@ public class TradeApiTests
     }
 
     [Fact]
+    public async Task QueryCmAlgoOrderHistoryAsync()
+    {
+        const string example = """""[{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"CANCELED","actualOrderId":"","actualPrice":"0.00000","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750514545091,"triggerTime":0,"goodTillDate":0}]""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new QueryCmAlgoOrderHistoryRequest
+        {
+            Symbol = "BTCUSD_PERP",
+        };
+
+        var response = await client.QueryCmAlgoOrderHistoryAsync(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("GET", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/allAlgoOrders", seen.Path);
+        Assert.Equal("BTCUSD_PERP", seen.Param("symbol"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task QueryCmAlgoOrderHistoryWithOptionalParametersAsync()
+    {
+        const string example = """""[{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"CANCELED","actualOrderId":"","actualPrice":"0.00000","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750514545091,"triggerTime":0,"goodTillDate":0}]""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new QueryCmAlgoOrderHistoryRequest
+        {
+            Symbol = "BTCUSD_PERP",
+            AlgoId = 2146760L,
+            StartTime = 1770130294138L,
+            EndTime = 1770736694138L,
+            Limit = 500L,
+            RecvWindow = 5000L,
+        };
+
+        var response = await client.QueryCmAlgoOrderHistoryAsync(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("GET", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/allAlgoOrders", seen.Path);
+        Assert.Equal("BTCUSD_PERP", seen.Param("symbol"));
+        Assert.Equal("2146760", seen.Param("algoId"));
+        Assert.Equal("1770130294138", seen.Param("startTime"));
+        Assert.Equal("1770736694138", seen.Param("endTime"));
+        Assert.Equal("500", seen.Param("limit"));
+        Assert.Equal("5000", seen.Param("recvWindow"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task QueryCmAlgoOrderHistoryBadRequestAsync()
+    {
+        using var server = new Loopback(_ => Loopback.BadRequest);
+        using var client = Client(server);
+        var request = new QueryCmAlgoOrderHistoryRequest
+        {
+            Symbol = "BTCUSD_PERP",
+        };
+
+        var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.QueryCmAlgoOrderHistoryAsync(request));
+
+        Assert.Equal(400, error.HttpStatus);
+        Assert.Equal(-1102, error.Code);
+    }
+
+    [Fact]
     public async Task QueryCmConditionalOrderHistoryAsync()
     {
         const string example = """""{"newClientStrategyId":"abc","strategyId":123445,"strategyStatus":"TRIGGERED","strategyType":"TRAILING_STOP_MARKET","origQty":"0.40","price":"0","reduceOnly":false,"side":"BUY","positionSide":"SHORT","stopPrice":"9300","symbol":"BTCUSD","orderId":12123343534,"status":"NEW","bookTime":1566818724710,"updateTime":1566818724722,"triggerTime":1566818724750,"timeInForce":"GTC","type":"MARKET","activatePrice":"9020","priceRate":"0.3","workingType":"CONTRACT_PRICE","priceProtect":false,"priceMatch":"NONE"}""""";
@@ -2928,6 +3317,68 @@ public class TradeApiTests
         };
 
         var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.QueryCmOrderAsync(request));
+
+        Assert.Equal(400, error.HttpStatus);
+        Assert.Equal(-1102, error.Code);
+    }
+
+    [Fact]
+    public async Task QueryCurrentCmOpenAlgoOrderAsync()
+    {
+        const string example = """""{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"CANCELED","actualOrderId":"","actualPrice":"0.00000","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750514545091,"triggerTime":0,"goodTillDate":0}""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var response = await client.QueryCurrentCmOpenAlgoOrderAsync();
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("GET", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/algoOrder", seen.Path);
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task QueryCurrentCmOpenAlgoOrderWithOptionalParametersAsync()
+    {
+        const string example = """""{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"CANCELED","actualOrderId":"","actualPrice":"0.00000","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750514545091,"triggerTime":0,"goodTillDate":0}""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new QueryCurrentCmOpenAlgoOrderRequest
+        {
+            AlgoId = 2146760L,
+            ClientAlgoId = "6B2I9XVcJpCjqPAJ4YoFX7",
+            RecvWindow = 5000L,
+        };
+
+        var response = await client.QueryCurrentCmOpenAlgoOrderAsync(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("GET", seen.Method);
+        Assert.Equal("/papi/v1/cm/algo/algoOrder", seen.Path);
+        Assert.Equal("2146760", seen.Param("algoId"));
+        Assert.Equal("6B2I9XVcJpCjqPAJ4YoFX7", seen.Param("clientAlgoId"));
+        Assert.Equal("5000", seen.Param("recvWindow"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task QueryCurrentCmOpenAlgoOrderBadRequestAsync()
+    {
+        using var server = new Loopback(_ => Loopback.BadRequest);
+        using var client = Client(server);
+
+        var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.QueryCurrentCmOpenAlgoOrderAsync());
 
         Assert.Equal(400, error.HttpStatus);
         Assert.Equal(-1102, error.Code);

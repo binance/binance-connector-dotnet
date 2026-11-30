@@ -22,7 +22,7 @@ public class StatusTests
     {
         using var server = new Loopback(_ => (status, """{"code":-1003,"msg":"Too many requests."}"""));
         server.Headers["Retry-After"] = "7";
-        using var client = new DerivativesTradingPortfolioMarginRestApi(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0 });
+        using var client = new DerivativesTradingPortfolioMarginRestApi(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0, Timeout = TimeSpan.FromSeconds(30) });
 
         var error = await Assert.ThrowsAnyAsync<BinanceApiException>(() => client.AccountBalanceAsync());
 

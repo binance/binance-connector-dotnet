@@ -12,6 +12,14 @@ using Binance.Common;
 
 namespace Binance.DerivativesTradingPortfolioMargin.RestApi;
 
+public sealed class CancelAllCmAlgoOpenOrdersRequest
+{
+    /// <summary>Symbol</summary>
+    public required string Symbol { get; init; }
+
+    public long? RecvWindow { get; init; }
+}
+
 public sealed class CancelAllCmOpenConditionalOrdersRequest
 {
     /// <summary>Symbol</summary>
@@ -40,6 +48,17 @@ public sealed class CancelAllUmOpenOrdersRequest
 {
     /// <summary>Symbol</summary>
     public required string Symbol { get; init; }
+
+    public long? RecvWindow { get; init; }
+}
+
+public sealed class CancelCmAlgoOrderRequest
+{
+    /// <summary>Algo order ID</summary>
+    public long? AlgoId { get; init; }
+
+    /// <summary>Client algo order ID</summary>
+    public string? ClientAlgoId { get; init; }
 
     public long? RecvWindow { get; init; }
 }
@@ -679,6 +698,571 @@ public sealed class ModifyUmOrderRequest
     /// uniqueness.
     /// </summary>
     public long? ModifyId { get; init; }
+
+    public long? RecvWindow { get; init; }
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderAlgoType>))]
+public readonly struct NewCmAlgoOrderAlgoType : IExtensibleValue<NewCmAlgoOrderAlgoType>, IEquatable<NewCmAlgoOrderAlgoType>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderAlgoType(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderAlgoType Conditional { get; } = new("CONDITIONAL");
+
+    static NewCmAlgoOrderAlgoType IExtensibleValue<NewCmAlgoOrderAlgoType>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderAlgoType left, NewCmAlgoOrderAlgoType right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderAlgoType left, NewCmAlgoOrderAlgoType right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderAlgoType(string value) => new(value);
+
+    public static NewCmAlgoOrderAlgoType FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderAlgoType other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderAlgoType other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderSide>))]
+public readonly struct NewCmAlgoOrderSide : IExtensibleValue<NewCmAlgoOrderSide>, IEquatable<NewCmAlgoOrderSide>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderSide(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderSide Buy { get; } = new("BUY");
+
+    public static NewCmAlgoOrderSide Sell { get; } = new("SELL");
+
+    static NewCmAlgoOrderSide IExtensibleValue<NewCmAlgoOrderSide>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderSide left, NewCmAlgoOrderSide right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderSide left, NewCmAlgoOrderSide right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderSide(string value) => new(value);
+
+    public static NewCmAlgoOrderSide FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderSide other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderSide other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderType>))]
+public readonly struct NewCmAlgoOrderType : IExtensibleValue<NewCmAlgoOrderType>, IEquatable<NewCmAlgoOrderType>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderType(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderType Stop { get; } = new("STOP");
+
+    public static NewCmAlgoOrderType TakeProfit { get; } = new("TAKE_PROFIT");
+
+    public static NewCmAlgoOrderType StopMarket { get; } = new("STOP_MARKET");
+
+    public static NewCmAlgoOrderType TakeProfitMarket { get; } = new("TAKE_PROFIT_MARKET");
+
+    public static NewCmAlgoOrderType TrailingStopMarket { get; } = new("TRAILING_STOP_MARKET");
+
+    static NewCmAlgoOrderType IExtensibleValue<NewCmAlgoOrderType>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderType left, NewCmAlgoOrderType right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderType left, NewCmAlgoOrderType right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderType(string value) => new(value);
+
+    public static NewCmAlgoOrderType FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderType other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderType other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderPositionSide>))]
+public readonly struct NewCmAlgoOrderPositionSide : IExtensibleValue<NewCmAlgoOrderPositionSide>, IEquatable<NewCmAlgoOrderPositionSide>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderPositionSide(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderPositionSide Both { get; } = new("BOTH");
+
+    public static NewCmAlgoOrderPositionSide Long { get; } = new("LONG");
+
+    public static NewCmAlgoOrderPositionSide Short { get; } = new("SHORT");
+
+    static NewCmAlgoOrderPositionSide IExtensibleValue<NewCmAlgoOrderPositionSide>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderPositionSide left, NewCmAlgoOrderPositionSide right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderPositionSide left, NewCmAlgoOrderPositionSide right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderPositionSide(string value) => new(value);
+
+    public static NewCmAlgoOrderPositionSide FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderPositionSide other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderPositionSide other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderTimeInForce>))]
+public readonly struct NewCmAlgoOrderTimeInForce : IExtensibleValue<NewCmAlgoOrderTimeInForce>, IEquatable<NewCmAlgoOrderTimeInForce>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderTimeInForce(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderTimeInForce Ioc { get; } = new("IOC");
+
+    public static NewCmAlgoOrderTimeInForce Gtc { get; } = new("GTC");
+
+    public static NewCmAlgoOrderTimeInForce Fok { get; } = new("FOK");
+
+    public static NewCmAlgoOrderTimeInForce Gtx { get; } = new("GTX");
+
+    static NewCmAlgoOrderTimeInForce IExtensibleValue<NewCmAlgoOrderTimeInForce>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderTimeInForce left, NewCmAlgoOrderTimeInForce right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderTimeInForce left, NewCmAlgoOrderTimeInForce right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderTimeInForce(string value) => new(value);
+
+    public static NewCmAlgoOrderTimeInForce FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderTimeInForce other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderTimeInForce other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderWorkingType>))]
+public readonly struct NewCmAlgoOrderWorkingType : IExtensibleValue<NewCmAlgoOrderWorkingType>, IEquatable<NewCmAlgoOrderWorkingType>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderWorkingType(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderWorkingType MarkPrice { get; } = new("MARK_PRICE");
+
+    public static NewCmAlgoOrderWorkingType ContractPrice { get; } = new("CONTRACT_PRICE");
+
+    static NewCmAlgoOrderWorkingType IExtensibleValue<NewCmAlgoOrderWorkingType>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderWorkingType left, NewCmAlgoOrderWorkingType right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderWorkingType left, NewCmAlgoOrderWorkingType right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderWorkingType(string value) => new(value);
+
+    public static NewCmAlgoOrderWorkingType FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderWorkingType other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderWorkingType other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderPriceMatch>))]
+public readonly struct NewCmAlgoOrderPriceMatch : IExtensibleValue<NewCmAlgoOrderPriceMatch>, IEquatable<NewCmAlgoOrderPriceMatch>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderPriceMatch(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderPriceMatch Opponent { get; } = new("OPPONENT");
+
+    public static NewCmAlgoOrderPriceMatch Opponent5 { get; } = new("OPPONENT_5");
+
+    public static NewCmAlgoOrderPriceMatch Opponent10 { get; } = new("OPPONENT_10");
+
+    public static NewCmAlgoOrderPriceMatch Opponent20 { get; } = new("OPPONENT_20");
+
+    public static NewCmAlgoOrderPriceMatch Queue { get; } = new("QUEUE");
+
+    public static NewCmAlgoOrderPriceMatch Queue5 { get; } = new("QUEUE_5");
+
+    public static NewCmAlgoOrderPriceMatch Queue10 { get; } = new("QUEUE_10");
+
+    public static NewCmAlgoOrderPriceMatch Queue20 { get; } = new("QUEUE_20");
+
+    static NewCmAlgoOrderPriceMatch IExtensibleValue<NewCmAlgoOrderPriceMatch>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderPriceMatch left, NewCmAlgoOrderPriceMatch right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderPriceMatch left, NewCmAlgoOrderPriceMatch right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderPriceMatch(string value) => new(value);
+
+    public static NewCmAlgoOrderPriceMatch FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderPriceMatch other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderPriceMatch other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderClosePosition>))]
+public readonly struct NewCmAlgoOrderClosePosition : IExtensibleValue<NewCmAlgoOrderClosePosition>, IEquatable<NewCmAlgoOrderClosePosition>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderClosePosition(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderClosePosition True { get; } = new("true");
+
+    public static NewCmAlgoOrderClosePosition False { get; } = new("false");
+
+    static NewCmAlgoOrderClosePosition IExtensibleValue<NewCmAlgoOrderClosePosition>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderClosePosition left, NewCmAlgoOrderClosePosition right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderClosePosition left, NewCmAlgoOrderClosePosition right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderClosePosition(string value) => new(value);
+
+    public static NewCmAlgoOrderClosePosition FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderClosePosition other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderClosePosition other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderPriceProtect>))]
+public readonly struct NewCmAlgoOrderPriceProtect : IExtensibleValue<NewCmAlgoOrderPriceProtect>, IEquatable<NewCmAlgoOrderPriceProtect>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderPriceProtect(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderPriceProtect True { get; } = new("true");
+
+    public static NewCmAlgoOrderPriceProtect False { get; } = new("false");
+
+    static NewCmAlgoOrderPriceProtect IExtensibleValue<NewCmAlgoOrderPriceProtect>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderPriceProtect left, NewCmAlgoOrderPriceProtect right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderPriceProtect left, NewCmAlgoOrderPriceProtect right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderPriceProtect(string value) => new(value);
+
+    public static NewCmAlgoOrderPriceProtect FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderPriceProtect other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderPriceProtect other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderReduceOnly>))]
+public readonly struct NewCmAlgoOrderReduceOnly : IExtensibleValue<NewCmAlgoOrderReduceOnly>, IEquatable<NewCmAlgoOrderReduceOnly>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderReduceOnly(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderReduceOnly True { get; } = new("true");
+
+    public static NewCmAlgoOrderReduceOnly False { get; } = new("false");
+
+    static NewCmAlgoOrderReduceOnly IExtensibleValue<NewCmAlgoOrderReduceOnly>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderReduceOnly left, NewCmAlgoOrderReduceOnly right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderReduceOnly left, NewCmAlgoOrderReduceOnly right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderReduceOnly(string value) => new(value);
+
+    public static NewCmAlgoOrderReduceOnly FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderReduceOnly other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderReduceOnly other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderNewOrderRespType>))]
+public readonly struct NewCmAlgoOrderNewOrderRespType : IExtensibleValue<NewCmAlgoOrderNewOrderRespType>, IEquatable<NewCmAlgoOrderNewOrderRespType>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderNewOrderRespType(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderNewOrderRespType Ack { get; } = new("ACK");
+
+    public static NewCmAlgoOrderNewOrderRespType Result { get; } = new("RESULT");
+
+    static NewCmAlgoOrderNewOrderRespType IExtensibleValue<NewCmAlgoOrderNewOrderRespType>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderNewOrderRespType left, NewCmAlgoOrderNewOrderRespType right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderNewOrderRespType left, NewCmAlgoOrderNewOrderRespType right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderNewOrderRespType(string value) => new(value);
+
+    public static NewCmAlgoOrderNewOrderRespType FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderNewOrderRespType other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderNewOrderRespType other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+[JsonConverter(typeof(ExtensibleValueConverter<NewCmAlgoOrderSelfTradePreventionMode>))]
+public readonly struct NewCmAlgoOrderSelfTradePreventionMode : IExtensibleValue<NewCmAlgoOrderSelfTradePreventionMode>, IEquatable<NewCmAlgoOrderSelfTradePreventionMode>
+{
+    private readonly string? _value;
+
+    public NewCmAlgoOrderSelfTradePreventionMode(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static NewCmAlgoOrderSelfTradePreventionMode None { get; } = new("NONE");
+
+    public static NewCmAlgoOrderSelfTradePreventionMode ExpireTaker { get; } = new("EXPIRE_TAKER");
+
+    public static NewCmAlgoOrderSelfTradePreventionMode ExpireMaker { get; } = new("EXPIRE_MAKER");
+
+    public static NewCmAlgoOrderSelfTradePreventionMode ExpireBoth { get; } = new("EXPIRE_BOTH");
+
+    static NewCmAlgoOrderSelfTradePreventionMode IExtensibleValue<NewCmAlgoOrderSelfTradePreventionMode>.Create(string value) => new(value);
+
+    public static bool operator ==(NewCmAlgoOrderSelfTradePreventionMode left, NewCmAlgoOrderSelfTradePreventionMode right) => left.Equals(right);
+
+    public static bool operator !=(NewCmAlgoOrderSelfTradePreventionMode left, NewCmAlgoOrderSelfTradePreventionMode right) => !left.Equals(right);
+
+    public static implicit operator NewCmAlgoOrderSelfTradePreventionMode(string value) => new(value);
+
+    public static NewCmAlgoOrderSelfTradePreventionMode FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is NewCmAlgoOrderSelfTradePreventionMode other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(NewCmAlgoOrderSelfTradePreventionMode other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+public sealed class NewCmAlgoOrderRequest
+{
+    /// <summary>Only support CONDITIONAL</summary>
+    public required NewCmAlgoOrderAlgoType AlgoType { get; init; }
+
+    public required string Symbol { get; init; }
+
+    public required NewCmAlgoOrderSide Side { get; init; }
+
+    /// <summary>Conditional order type</summary>
+    public required NewCmAlgoOrderType Type { get; init; }
+
+    /// <summary>Default BOTH for One-way Mode; LONG or SHORT for Hedge Mode</summary>
+    public NewCmAlgoOrderPositionSide? PositionSide { get; init; }
+
+    public NewCmAlgoOrderTimeInForce? TimeInForce { get; init; }
+
+    /// <summary>
+    /// Order quantity measured by contract number. Cannot be sent with closePosition=true(Close-All)
+    /// </summary>
+    public decimal? Quantity { get; init; }
+
+    /// <summary>Order price</summary>
+    public decimal? Price { get; init; }
+
+    /// <summary>Trigger price</summary>
+    public decimal? TriggerPrice { get; init; }
+
+    /// <summary>Trigger price type. Default CONTRACT_PRICE</summary>
+    public NewCmAlgoOrderWorkingType? WorkingType { get; init; }
+
+    /// <summary>Can't be passed together with price</summary>
+    public NewCmAlgoOrderPriceMatch? PriceMatch { get; init; }
+
+    /// <summary>Close-All, used with STOP_MARKET or TAKE_PROFIT_MARKET.</summary>
+    public NewCmAlgoOrderClosePosition? ClosePosition { get; init; }
+
+    /// <summary>Price protection. Default false</summary>
+    public NewCmAlgoOrderPriceProtect? PriceProtect { get; init; }
+
+    /// <summary>Cannot be sent in Hedge Mode; cannot be sent with closePosition=true</summary>
+    public NewCmAlgoOrderReduceOnly? ReduceOnly { get; init; }
+
+    /// <summary>Used with TRAILING_STOP_MARKET, default as latest price</summary>
+    public decimal? ActivatePrice { get; init; }
+
+    /// <summary>Used with TRAILING_STOP_MARKET, min 0.1, max 20 (1 = 1%)</summary>
+    public decimal? CallbackRate { get; init; }
+
+    /// <summary>Unique id among open orders. Auto-generated if not sent</summary>
+    public string? ClientAlgoId { get; init; }
+
+    public NewCmAlgoOrderNewOrderRespType? NewOrderRespType { get; init; }
+
+    public NewCmAlgoOrderSelfTradePreventionMode? SelfTradePreventionMode { get; init; }
 
     public long? RecvWindow { get; init; }
 }
@@ -2643,6 +3227,17 @@ public sealed class QueryAllCmOrdersRequest
     public long? RecvWindow { get; init; }
 }
 
+public sealed class QueryAllCurrentCmOpenAlgoOrdersRequest
+{
+    public string? AlgoType { get; init; }
+
+    public string? Symbol { get; init; }
+
+    public long? AlgoId { get; init; }
+
+    public long? RecvWindow { get; init; }
+}
+
 public sealed class QueryAllCurrentCmOpenConditionalOrdersRequest
 {
     public string? Symbol { get; init; }
@@ -2716,6 +3311,23 @@ public sealed class QueryAllUmOrdersRequest
     public long? RecvWindow { get; init; }
 }
 
+public sealed class QueryCmAlgoOrderHistoryRequest
+{
+    public required string Symbol { get; init; }
+
+    /// <summary>Only return orders &gt;= this algoId</summary>
+    public long? AlgoId { get; init; }
+
+    public long? StartTime { get; init; }
+
+    public long? EndTime { get; init; }
+
+    /// <summary>Default 500; max 1000</summary>
+    public long? Limit { get; init; }
+
+    public long? RecvWindow { get; init; }
+}
+
 public sealed class QueryCmConditionalOrderHistoryRequest
 {
     /// <summary>Symbol</summary>
@@ -2759,6 +3371,17 @@ public sealed class QueryCmOrderRequest
     public long? OrderId { get; init; }
 
     public string? OrigClientOrderId { get; init; }
+
+    public long? RecvWindow { get; init; }
+}
+
+public sealed class QueryCurrentCmOpenAlgoOrderRequest
+{
+    /// <summary>Algo order ID</summary>
+    public long? AlgoId { get; init; }
+
+    /// <summary>Client algo order ID</summary>
+    public string? ClientAlgoId { get; init; }
 
     public long? RecvWindow { get; init; }
 }
@@ -3138,6 +3761,25 @@ public sealed class UmPositionAdlQuantileEstimationRequest
 public sealed partial class DerivativesTradingPortfolioMarginRestApi
 {
 
+    /// <summary>Cancel All CM Algo Open Orders (TRADE)</summary>
+    /// <remarks>
+    /// <para>Cancel All CM Algo Open Orders</para>
+    /// <para>Weight(IP): 1</para>
+    /// <para>Security Type: TRADE</para>
+    /// </remarks>
+    /// <param name="request">The parameters of the request.</param>
+    /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
+    /// <returns>The decoded response, with the rate limit counters and the headers that came with it.</returns>
+    /// <exception cref="BinanceException">The request failed; the task faults with the exception (for example <see cref="BinanceBadRequestException"/> for an error answered by the server).</exception>
+    public Task<RestApiResponse<CancelAllCmAlgoOpenOrdersResponse>> CancelAllCmAlgoOpenOrdersAsync(CancelAllCmAlgoOpenOrdersRequest request, CancellationToken cancellationToken = default)
+    {
+        var r = new RestRequest("DELETE", "/papi/v1/cm/algo/allOpenOrders", signed: true, hasTimeUnit: false);
+        if (request is null) return Task.FromException<RestApiResponse<CancelAllCmAlgoOpenOrdersResponse>>(new ArgumentNullException(nameof(request)));
+        r.Query("symbol", request.Symbol);
+        r.Query("recvWindow", request.RecvWindow);
+        return _client.SendAsync(r, DerivativesTradingPortfolioMarginRestApiJson.Default.CancelAllCmAlgoOpenOrdersResponse, cancellationToken);
+    }
+
     /// <summary>Cancel All CM Open Conditional Orders (TRADE)</summary>
     /// <remarks>
     /// <para>Cancel All CM Open Conditional Orders</para>
@@ -3212,6 +3854,28 @@ public sealed partial class DerivativesTradingPortfolioMarginRestApi
         r.Query("symbol", request.Symbol);
         r.Query("recvWindow", request.RecvWindow);
         return _client.SendAsync(r, DerivativesTradingPortfolioMarginRestApiJson.Default.CancelAllUmOpenOrdersResponse, cancellationToken);
+    }
+
+    /// <summary>Cancel CM Algo Order (TRADE)</summary>
+    /// <remarks>
+    /// <para>Cancel an active CM algo order</para>
+    /// <para>Weight(IP): 1</para>
+    /// <para>Security Type: TRADE</para>
+    /// <para>Notes:</para>
+    /// <para>- Either algoId or clientAlgoId must be sent.</para>
+    /// </remarks>
+    /// <param name="request">The parameters of the request; all of them are optional.</param>
+    /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
+    /// <returns>The decoded response, with the rate limit counters and the headers that came with it.</returns>
+    /// <exception cref="BinanceException">The request failed; the task faults with the exception (for example <see cref="BinanceBadRequestException"/> for an error answered by the server).</exception>
+    public Task<RestApiResponse<CancelCmAlgoOrderResponse>> CancelCmAlgoOrderAsync(CancelCmAlgoOrderRequest? request = null, CancellationToken cancellationToken = default)
+    {
+        var r = new RestRequest("DELETE", "/papi/v1/cm/algo/order", signed: true, hasTimeUnit: false);
+        request ??= new();
+        r.Query("algoId", request.AlgoId);
+        r.Query("clientAlgoId", request.ClientAlgoId);
+        r.Query("recvWindow", request.RecvWindow);
+        return _client.SendAsync(r, DerivativesTradingPortfolioMarginRestApiJson.Default.CancelCmAlgoOrderResponse, cancellationToken);
     }
 
     /// <summary>Cancel CM Conditional Order (TRADE)</summary>
@@ -3696,6 +4360,65 @@ public sealed partial class DerivativesTradingPortfolioMarginRestApi
         return _client.SendAsync(r, DerivativesTradingPortfolioMarginRestApiJson.Default.ModifyUmOrderResponse, cancellationToken);
     }
 
+    /// <summary>New CM Algo Order (TRADE)</summary>
+    /// <remarks>
+    /// <para>Place new CM conditional order</para>
+    /// <para>Weight(IP): 1</para>
+    /// <para>Security Type: TRADE</para>
+    /// <para>Notes:</para>
+    /// <para>- Algo order with type STOP, parameter timeInForce can be sent (default GTC).</para>
+    /// <para>- Algo order with type TAKE_PROFIT, parameter timeInForce can be sent (default GTC).</para>
+    /// <para>- Condition orders will be triggered when price reaches the triggerPrice.</para>
+    /// <para>- STOP, STOP_MARKET: BUY: latest price &gt;= triggerPrice; SELL: latest price &lt;= triggerPrice.</para>
+    /// <para>
+    /// - TAKE_PROFIT, TAKE_PROFIT_MARKET: BUY: latest price &lt;= triggerPrice; SELL: latest price &gt;=
+    /// triggerPrice.
+    /// </para>
+    /// <para>
+    /// - TRAILING_STOP_MARKET: BUY: lowest price after order placed &lt;= activatePrice, and latest price
+    /// &gt;= lowest price * (1 + callbackRate); SELL: highest price after order placed &gt;= activatePrice,
+    /// and latest price &lt;= highest price * (1 - callbackRate).
+    /// </para>
+    /// <para>
+    /// - STOP_MARKET, TAKE_PROFIT_MARKET with closePosition=true: follow the same rules for conditional
+    /// orders; if triggered, close all current long position (if SELL) or current short position (if BUY);
+    /// cannot be used with quantity parameter; cannot be used with reduceOnly parameter; in Hedge Mode,
+    /// cannot be used with BUY orders in LONG position side, and cannot be used with SELL orders in SHORT
+    /// position side.
+    /// </para>
+    /// <para>- selfTradePreventionMode is only effective when timeInForce set to IOC or GTC.</para>
+    /// </remarks>
+    /// <param name="request">The parameters of the request.</param>
+    /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
+    /// <returns>The decoded response, with the rate limit counters and the headers that came with it.</returns>
+    /// <exception cref="BinanceException">The request failed; the task faults with the exception (for example <see cref="BinanceBadRequestException"/> for an error answered by the server).</exception>
+    public Task<RestApiResponse<NewCmAlgoOrderResponse>> NewCmAlgoOrderAsync(NewCmAlgoOrderRequest request, CancellationToken cancellationToken = default)
+    {
+        var r = new RestRequest("POST", "/papi/v1/cm/algo/order", signed: true, hasTimeUnit: false);
+        if (request is null) return Task.FromException<RestApiResponse<NewCmAlgoOrderResponse>>(new ArgumentNullException(nameof(request)));
+        r.Query("algoType", request.AlgoType);
+        r.Query("symbol", request.Symbol);
+        r.Query("side", request.Side);
+        r.Query("type", request.Type);
+        r.Query("positionSide", request.PositionSide);
+        r.Query("timeInForce", request.TimeInForce);
+        r.Query("quantity", request.Quantity);
+        r.Query("price", request.Price);
+        r.Query("triggerPrice", request.TriggerPrice);
+        r.Query("workingType", request.WorkingType);
+        r.Query("priceMatch", request.PriceMatch);
+        r.Query("closePosition", request.ClosePosition);
+        r.Query("priceProtect", request.PriceProtect);
+        r.Query("reduceOnly", request.ReduceOnly);
+        r.Query("activatePrice", request.ActivatePrice);
+        r.Query("callbackRate", request.CallbackRate);
+        r.Query("clientAlgoId", request.ClientAlgoId);
+        r.Query("newOrderRespType", request.NewOrderRespType);
+        r.Query("selfTradePreventionMode", request.SelfTradePreventionMode);
+        r.Query("recvWindow", request.RecvWindow);
+        return _client.SendAsync(r, DerivativesTradingPortfolioMarginRestApiJson.Default.NewCmAlgoOrderResponse, cancellationToken);
+    }
+
     /// <summary>New CM Conditional Order (TRADE)</summary>
     /// <remarks>
     /// <para>New CM Conditional Order</para>
@@ -3993,6 +4716,32 @@ public sealed partial class DerivativesTradingPortfolioMarginRestApi
         return _client.SendAsync(r, DerivativesTradingPortfolioMarginRestApiJson.Default.ListQueryAllCmOrdersResponseInner, cancellationToken);
     }
 
+    /// <summary>Query All Current CM Open Algo Orders (USER_DATA)</summary>
+    /// <remarks>
+    /// <para>
+    /// Get all CM open algo orders on a symbol. If the symbol is not sent, orders for all symbols will be
+    /// returned.
+    /// </para>
+    /// <para>Weight(IP): 1</para>
+    /// <para>Security Type: USER_DATA</para>
+    /// <para>Notes:</para>
+    /// <para>- Weight: 1 for a single symbol; 40 when the symbol parameter is omitted.</para>
+    /// </remarks>
+    /// <param name="request">The parameters of the request; all of them are optional.</param>
+    /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
+    /// <returns>The decoded response, with the rate limit counters and the headers that came with it.</returns>
+    /// <exception cref="BinanceException">The request failed; the task faults with the exception (for example <see cref="BinanceBadRequestException"/> for an error answered by the server).</exception>
+    public Task<RestApiResponse<List<QueryAllCurrentCmOpenAlgoOrdersResponseInner>>> QueryAllCurrentCmOpenAlgoOrdersAsync(QueryAllCurrentCmOpenAlgoOrdersRequest? request = null, CancellationToken cancellationToken = default)
+    {
+        var r = new RestRequest("GET", "/papi/v1/cm/algo/openAlgoOrders", signed: true, hasTimeUnit: false);
+        request ??= new();
+        r.Query("algoType", request.AlgoType);
+        r.Query("symbol", request.Symbol);
+        r.Query("algoId", request.AlgoId);
+        r.Query("recvWindow", request.RecvWindow);
+        return _client.SendAsync(r, DerivativesTradingPortfolioMarginRestApiJson.Default.ListQueryAllCurrentCmOpenAlgoOrdersResponseInner, cancellationToken);
+    }
+
     /// <summary>Query All Current CM Open Conditional Orders (USER_DATA)</summary>
     /// <remarks>
     /// <para>Get all open conditional orders on a symbol. Careful when accessing this with no symbol.</para>
@@ -4140,6 +4889,32 @@ public sealed partial class DerivativesTradingPortfolioMarginRestApi
         return _client.SendAsync(r, DerivativesTradingPortfolioMarginRestApiJson.Default.ListQueryAllCurrentUmOpenOrdersResponseInner, cancellationToken);
     }
 
+    /// <summary>Query CM Algo Order History (USER_DATA)</summary>
+    /// <remarks>
+    /// <para>Get all algo orders: ACTIVE, CANCELED, TRIGGERED or FINISHED.</para>
+    /// <para>Weight(IP): 5</para>
+    /// <para>Security Type: USER_DATA</para>
+    /// <para>Notes:</para>
+    /// <para>- If algoId is set, it will get orders &gt;= that algoId. Otherwise most recent orders are returned.</para>
+    /// <para>- The query time period must be less than 7 days (default as the recent 7 days).</para>
+    /// </remarks>
+    /// <param name="request">The parameters of the request.</param>
+    /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
+    /// <returns>The decoded response, with the rate limit counters and the headers that came with it.</returns>
+    /// <exception cref="BinanceException">The request failed; the task faults with the exception (for example <see cref="BinanceBadRequestException"/> for an error answered by the server).</exception>
+    public Task<RestApiResponse<List<QueryCmAlgoOrderHistoryResponseInner>>> QueryCmAlgoOrderHistoryAsync(QueryCmAlgoOrderHistoryRequest request, CancellationToken cancellationToken = default)
+    {
+        var r = new RestRequest("GET", "/papi/v1/cm/algo/allAlgoOrders", signed: true, hasTimeUnit: false);
+        if (request is null) return Task.FromException<RestApiResponse<List<QueryCmAlgoOrderHistoryResponseInner>>>(new ArgumentNullException(nameof(request)));
+        r.Query("symbol", request.Symbol);
+        r.Query("algoId", request.AlgoId);
+        r.Query("startTime", request.StartTime);
+        r.Query("endTime", request.EndTime);
+        r.Query("limit", request.Limit);
+        r.Query("recvWindow", request.RecvWindow);
+        return _client.SendAsync(r, DerivativesTradingPortfolioMarginRestApiJson.Default.ListQueryCmAlgoOrderHistoryResponseInner, cancellationToken);
+    }
+
     /// <summary>Query CM Conditional Order History (USER_DATA)</summary>
     /// <remarks>
     /// <para>Query CM Conditional Order History</para>
@@ -4219,6 +4994,31 @@ public sealed partial class DerivativesTradingPortfolioMarginRestApi
         r.Query("origClientOrderId", request.OrigClientOrderId);
         r.Query("recvWindow", request.RecvWindow);
         return _client.SendAsync(r, DerivativesTradingPortfolioMarginRestApiJson.Default.QueryCmOrderResponse, cancellationToken);
+    }
+
+    /// <summary>Query Current CM Open Algo Order (USER_DATA)</summary>
+    /// <remarks>
+    /// <para>
+    /// Check a CM algo order's status. Orders will not be found if: status is CANCELED/EXPIRED with no
+    /// fills and created 3+ days ago; or created 90+ days ago.
+    /// </para>
+    /// <para>Weight(IP): 1</para>
+    /// <para>Security Type: USER_DATA</para>
+    /// <para>Notes:</para>
+    /// <para>- Either algoId or clientAlgoId must be sent. algoId is self-increment for each specific symbol.</para>
+    /// </remarks>
+    /// <param name="request">The parameters of the request; all of them are optional.</param>
+    /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
+    /// <returns>The decoded response, with the rate limit counters and the headers that came with it.</returns>
+    /// <exception cref="BinanceException">The request failed; the task faults with the exception (for example <see cref="BinanceBadRequestException"/> for an error answered by the server).</exception>
+    public Task<RestApiResponse<QueryCurrentCmOpenAlgoOrderResponse>> QueryCurrentCmOpenAlgoOrderAsync(QueryCurrentCmOpenAlgoOrderRequest? request = null, CancellationToken cancellationToken = default)
+    {
+        var r = new RestRequest("GET", "/papi/v1/cm/algo/algoOrder", signed: true, hasTimeUnit: false);
+        request ??= new();
+        r.Query("algoId", request.AlgoId);
+        r.Query("clientAlgoId", request.ClientAlgoId);
+        r.Query("recvWindow", request.RecvWindow);
+        return _client.SendAsync(r, DerivativesTradingPortfolioMarginRestApiJson.Default.QueryCurrentCmOpenAlgoOrderResponse, cancellationToken);
     }
 
     /// <summary>Query Current CM Open Conditional Order (USER_DATA)</summary>
