@@ -17,11 +17,6 @@ public sealed class KeepaliveUserDataStreamRequest
     public required string ListenKey { get; init; }
 }
 
-public sealed class KeepaliveUserDataStreamV2Request
-{
-    public required string ListenKey { get; init; }
-}
-
 public sealed partial class MarginTradingRestApi
 {
 
@@ -86,15 +81,12 @@ public sealed partial class MarginTradingRestApi
     /// <para>Weight(IP): 1</para>
     /// <para>Security Type: USER_STREAM</para>
     /// </remarks>
-    /// <param name="request">The parameters of the request.</param>
     /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
     /// <returns>The decoded response, with the rate limit counters and the headers that came with it.</returns>
     /// <exception cref="BinanceException">The request failed; the task faults with the exception (for example <see cref="BinanceBadRequestException"/> for an error answered by the server).</exception>
-    public Task<RestApiResponse<JsonElement>> KeepaliveUserDataStreamV2Async(KeepaliveUserDataStreamV2Request request, CancellationToken cancellationToken = default)
+    public Task<RestApiResponse<JsonElement>> KeepaliveUserDataStreamV2Async(CancellationToken cancellationToken = default)
     {
         var r = new RestRequest("PUT", "/sapi/v2/margin/listen-key", signed: false, hasTimeUnit: false);
-        if (request is null) return Task.FromException<RestApiResponse<JsonElement>>(new ArgumentNullException(nameof(request)));
-        r.Query("listenKey", request.ListenKey);
         return _client.SendAsync(r, MarginTradingRestApiJson.Default.JsonElement, cancellationToken);
     }
 

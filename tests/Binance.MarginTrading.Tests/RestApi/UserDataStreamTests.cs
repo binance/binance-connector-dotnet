@@ -16,7 +16,7 @@ namespace Binance.MarginTrading.Tests.RestApi.UserDataStream;
 public class UserDataStreamApiTests
 {
     private static MarginTradingRestApi Client(Loopback server) =>
-        new(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0 });
+        new(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0, Timeout = TimeSpan.FromSeconds(30) });
 
     [Fact]
     public async Task CloseUserDataStreamAsync()
@@ -117,17 +117,11 @@ public class UserDataStreamApiTests
     {
         using var server = new Loopback(_ => (200, "null"));
         using var client = Client(server);
-        var request = new KeepaliveUserDataStreamV2Request
-        {
-            ListenKey = "listenKey_example",
-        };
-
-        var response = await client.KeepaliveUserDataStreamV2Async(request);
+        var response = await client.KeepaliveUserDataStreamV2Async();
 
         var seen = Assert.Single(server.Requests);
         Assert.Equal("PUT", seen.Method);
         Assert.Equal("/sapi/v2/margin/listen-key", seen.Path);
-        Assert.Equal("listenKey_example", seen.Param("listenKey"));
         Assert.Null(seen.Param("signature"));
         Assert.Equal(200, response.Status);
 
@@ -139,12 +133,8 @@ public class UserDataStreamApiTests
     {
         using var server = new Loopback(_ => Loopback.BadRequest);
         using var client = Client(server);
-        var request = new KeepaliveUserDataStreamV2Request
-        {
-            ListenKey = "listenKey_example",
-        };
 
-        var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.KeepaliveUserDataStreamV2Async(request));
+        var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.KeepaliveUserDataStreamV2Async());
 
         Assert.Equal(400, error.HttpStatus);
         Assert.Equal(-1102, error.Code);

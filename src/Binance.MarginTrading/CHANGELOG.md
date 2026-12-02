@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.0 - 2026-12-02
+
+**Margin Trading**
+
+### Changed (1)
+
+#### REST API
+
+- Deleted parameter `listenKey`
+  - affected methods:
+    - `KeepaliveUserDataStreamV2Async()` (`PUT /sapi/v2/margin/listen-key`)
+
 ## 1.0.0 - 2026-11-27
 
 - Initial release.

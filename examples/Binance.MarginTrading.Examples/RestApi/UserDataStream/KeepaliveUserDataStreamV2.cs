@@ -24,7 +24,7 @@ public static class KeepaliveUserDataStreamV2
 
         try
         {
-            var response = await client.KeepaliveUserDataStreamV2Async(new() { ListenKey = "listenKey_example" });
+            var response = await client.KeepaliveUserDataStreamV2Async();
 
             Console.WriteLine("Rate limits: " + string.Join("; ", response.RateLimits));
             Console.WriteLine(MarginTradingRestApiJson.ToJson(response.Data()));
