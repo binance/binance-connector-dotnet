@@ -16,7 +16,7 @@ namespace Binance.CryptoLoan.Tests.RestApi.FlexibleRate;
 public class FlexibleRateApiTests
 {
     private static CryptoLoanRestApi Client(Loopback server) =>
-        new(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0 });
+        new(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0, Timeout = TimeSpan.FromSeconds(30) });
 
     [Fact]
     public async Task CheckCollateralRepayRateAsync()
@@ -617,7 +617,7 @@ public class FlexibleRateApiTests
     [Fact]
     public async Task GetFlexibleLoanLiquidationHistoryAsync()
     {
-        const string example = """""{"rows":[{"loanCoin":"BUSD","liquidationDebt":"10000","collateralCoin":"BNB","liquidationCollateralAmount":"123","returnCollateralAmount":"0.2","liquidationFee":"1.2","liquidationStartingPrice":"49.27565492","liquidationStartingTime":1575018510000,"status":"Liquidated"}],"total":1}""""";
+        const string example = """""{"rows":[{"loanCoin":"BUSD","liquidationDebt":"10000","collateralCoin":"BNB","liquidationCollateralAmount":"123","returnCollateralAmount":"0.2","liquidationFee":"1.2","liquidationFeeCoin":"USDT","liquidationStartingPrice":"49.27565492","liquidationStartingTime":1575018510000,"status":"Liquidated"}],"total":1}""""";
 
         using var server = new Loopback(_ => (200, example));
         using var client = Client(server);
@@ -637,7 +637,7 @@ public class FlexibleRateApiTests
     [Fact]
     public async Task GetFlexibleLoanLiquidationHistoryWithOptionalParametersAsync()
     {
-        const string example = """""{"rows":[{"loanCoin":"BUSD","liquidationDebt":"10000","collateralCoin":"BNB","liquidationCollateralAmount":"123","returnCollateralAmount":"0.2","liquidationFee":"1.2","liquidationStartingPrice":"49.27565492","liquidationStartingTime":1575018510000,"status":"Liquidated"}],"total":1}""""";
+        const string example = """""{"rows":[{"loanCoin":"BUSD","liquidationDebt":"10000","collateralCoin":"BNB","liquidationCollateralAmount":"123","returnCollateralAmount":"0.2","liquidationFee":"1.2","liquidationFeeCoin":"USDT","liquidationStartingPrice":"49.27565492","liquidationStartingTime":1575018510000,"status":"Liquidated"}],"total":1}""""";
 
         using var server = new Loopback(_ => (200, example));
         using var client = Client(server);

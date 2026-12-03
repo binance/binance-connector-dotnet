@@ -15,8 +15,8 @@ namespace Binance.DerivativesTradingUsdsFutures.WebSocketStreams;
 public sealed class TradingSessionStreamResponse
 {
     /// <summary>
-    /// Event type, can also be CommodityUpdate, KR_EquityUpdate, HK_EquityUpdate, CN_EquityUpdate or
-    /// FXUpdate
+    /// Event type, can also be CommodityUpdate, KR_EquityUpdate, HK_EquityUpdate, CN_EquityUpdate,
+    /// TW_EquityUpdate or FXUpdate
     /// </summary>
     [JsonPropertyName("e")]
     public string? E { get; set; }

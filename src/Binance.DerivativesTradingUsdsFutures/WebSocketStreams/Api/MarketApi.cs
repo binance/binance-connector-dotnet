@@ -671,9 +671,9 @@ public sealed partial class DerivativesTradingUsdsFuturesWebSocketStreamsConnect
     /// <remarks>
     /// <para>
     /// Trading session information for the underlying assets of TradFi Perpetual contracts, covering the
-    /// U.S. equity market, Korean equity market, Hong Kong equity market, China equity market, the
-    /// commodity market, and the FX market, is updated every second. Trading session information for
-    /// different underlying markets is pushed in separate messages.
+    /// U.S. equity market, Korean equity market, Hong Kong equity market, China equity market, Taiwan
+    /// equity market, the commodity market, and the FX market, is updated every second. Trading session
+    /// information for different underlying markets is pushed in separate messages.
     /// </para>
     /// <para>Event type:</para>
     /// <para>
@@ -684,6 +684,7 @@ public sealed partial class DerivativesTradingUsdsFuturesWebSocketStreamsConnect
     /// <para>- KR_EquityUpdate: Session types for the Korean equity market include "REGULAR" and "NO_TRADING".</para>
     /// <para>- HK_EquityUpdate: Session types for the Hong Kong equity market include "REGULAR" and "NO_TRADING".</para>
     /// <para>- CN_EquityUpdate: Session types for the China equity market include "REGULAR" and "NO_TRADING".</para>
+    /// <para>- TW_EquityUpdate: Session types for the Taiwan equity market include "REGULAR" and "NO_TRADING".</para>
     /// <para>- FXUpdate: Session types for the FX market include "REGULAR" and "NO_TRADING".</para>
     /// <para>Update Speed: 1s</para>
     /// </remarks>

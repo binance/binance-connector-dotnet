@@ -32,6 +32,13 @@ public sealed class GetFlexibleLoanLiquidationHistoryResponseRowsInner
     [JsonPropertyName("liquidationFee")]
     public string? LiquidationFee { get; set; }
 
+    /// <summary>
+    /// Coin in which the liquidation fee is charged. USDT for liquidations from 2026-12-10 onward; the
+    /// collateral coin for earlier records.
+    /// </summary>
+    [JsonPropertyName("liquidationFeeCoin")]
+    public string? LiquidationFeeCoin { get; set; }
+
     [JsonPropertyName("liquidationStartingPrice")]
     public string? LiquidationStartingPrice { get; set; }
 

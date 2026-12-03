@@ -29,6 +29,9 @@ public sealed class TradingScheduleResponseMarketSchedules
     [JsonPropertyName("CN_EQUITY")]
     public TradingScheduleResponseMarketSchedulesHKEQUITY? CnEquity { get; set; }
 
+    [JsonPropertyName("TW_EQUITY")]
+    public TradingScheduleResponseMarketSchedulesHKEQUITY? TwEquity { get; set; }
+
     [JsonPropertyName("FX")]
     public TradingScheduleResponseMarketSchedulesFX? FXUppercase { get; set; }
 }

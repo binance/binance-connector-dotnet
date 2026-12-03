@@ -133,6 +133,94 @@ public sealed class QueryCrossIsolatedMarginCapitalFlowRequest
     public long? RecvWindow { get; init; }
 }
 
+[JsonConverter(typeof(ExtensibleValueConverter<QueryCrossIsolatedMarginCapitalFlowV2Type>))]
+public readonly struct QueryCrossIsolatedMarginCapitalFlowV2Type : IExtensibleValue<QueryCrossIsolatedMarginCapitalFlowV2Type>, IEquatable<QueryCrossIsolatedMarginCapitalFlowV2Type>
+{
+    private readonly string? _value;
+
+    public QueryCrossIsolatedMarginCapitalFlowV2Type(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        _value = value;
+    }
+
+    public string Value => _value ?? string.Empty;
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type Transfer { get; } = new("TRANSFER");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type Borrow { get; } = new("BORROW");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type Repay { get; } = new("REPAY");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type BuyIncome { get; } = new("BUY_INCOME");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type BuyExpense { get; } = new("BUY_EXPENSE");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type SellIncome { get; } = new("SELL_INCOME");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type SellExpense { get; } = new("SELL_EXPENSE");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type TradingCommission { get; } = new("TRADING_COMMISSION");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type BuyLiquidation { get; } = new("BUY_LIQUIDATION");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type SellLiquidation { get; } = new("SELL_LIQUIDATION");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type RepayLiquidation { get; } = new("REPAY_LIQUIDATION");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type OtherLiquidation { get; } = new("OTHER_LIQUIDATION");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type LiquidationFee { get; } = new("LIQUIDATION_FEE");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type SmallBalanceConvert { get; } = new("SMALL_BALANCE_CONVERT");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type CommissionReturn { get; } = new("COMMISSION_RETURN");
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type SmallConvert { get; } = new("SMALL_CONVERT");
+
+    static QueryCrossIsolatedMarginCapitalFlowV2Type IExtensibleValue<QueryCrossIsolatedMarginCapitalFlowV2Type>.Create(string value) => new(value);
+
+    public static bool operator ==(QueryCrossIsolatedMarginCapitalFlowV2Type left, QueryCrossIsolatedMarginCapitalFlowV2Type right) => left.Equals(right);
+
+    public static bool operator !=(QueryCrossIsolatedMarginCapitalFlowV2Type left, QueryCrossIsolatedMarginCapitalFlowV2Type right) => !left.Equals(right);
+
+    public static implicit operator QueryCrossIsolatedMarginCapitalFlowV2Type(string value) => new(value);
+
+    public static QueryCrossIsolatedMarginCapitalFlowV2Type FromString(string value) => new(value);
+
+    /// <inheritdoc/>
+    public override bool Equals(object? obj) => obj is QueryCrossIsolatedMarginCapitalFlowV2Type other && Equals(other);
+
+    /// <inheritdoc/>
+    public bool Equals(QueryCrossIsolatedMarginCapitalFlowV2Type other) => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Value.GetHashCode(StringComparison.Ordinal);
+
+    /// <inheritdoc/>
+    public override string ToString() => Value;
+}
+
+public sealed class QueryCrossIsolatedMarginCapitalFlowV2Request
+{
+    public string? Asset { get; init; }
+
+    /// <summary>Mandatory for Isolated data</summary>
+    public string? Symbol { get; init; }
+
+    public QueryCrossIsolatedMarginCapitalFlowV2Type? Type { get; init; }
+
+    public long? StartTime { get; init; }
+
+    public long? EndTime { get; init; }
+
+    public long? FromId { get; init; }
+
+    public long? Limit { get; init; }
+
+    public long? RecvWindow { get; init; }
+}
+
 public sealed class QueryCrossMarginAccountDetailsRequest
 {
     public long? RecvWindow { get; init; }
@@ -278,7 +366,10 @@ public sealed partial class MarginTradingRestApi
 
     /// <summary>Query Cross Isolated Margin Capital Flow (USER_DATA)</summary>
     /// <remarks>
-    /// <para>Query Cross Isolated Margin Capital Flow</para>
+    /// <para>
+    /// Query Cross Isolated Margin Capital Flow. This endpoint will be deprecated at a later date (date
+    /// TBD). Please migrate to GET /sapi/v2/margin/capital-flow.
+    /// </para>
     /// <para>Weight(IP): 100</para>
     /// <para>Security Type: USER_DATA</para>
     /// <para>Notes:</para>
@@ -305,6 +396,52 @@ public sealed partial class MarginTradingRestApi
     public Task<RestApiResponse<List<QueryCrossIsolatedMarginCapitalFlowResponseInner>>> QueryCrossIsolatedMarginCapitalFlowAsync(QueryCrossIsolatedMarginCapitalFlowRequest? request = null, CancellationToken cancellationToken = default)
     {
         var r = new RestRequest("GET", "/sapi/v1/margin/capital-flow", signed: true, hasTimeUnit: false);
+        request ??= new();
+        r.Query("asset", request.Asset);
+        r.Query("symbol", request.Symbol);
+        r.Query("type", request.Type);
+        r.Query("startTime", request.StartTime);
+        r.Query("endTime", request.EndTime);
+        r.Query("fromId", request.FromId);
+        r.Query("limit", request.Limit);
+        r.Query("recvWindow", request.RecvWindow);
+        return _client.SendAsync(r, MarginTradingRestApiJson.Default.ListQueryCrossIsolatedMarginCapitalFlowResponseInner, cancellationToken);
+    }
+
+    /// <summary>Query Cross Isolated Margin Capital Flow V2 (USER_DATA)</summary>
+    /// <remarks>
+    /// <para>
+    /// Query Cross Isolated Margin Capital Flow. The request parameters and the response fields are the
+    /// same as GET /sapi/v1/margin/capital-flow, and the response is sorted by timestamp in descending
+    /// order. v1 will be deprecated at a later date (date TBD); please migrate to v2.
+    /// </para>
+    /// <para>Weight(IP): 100</para>
+    /// <para>Security Type: USER_DATA</para>
+    /// <para>Notes:</para>
+    /// <para>- Only supports querying the data of the last 90 days</para>
+    /// <para>- The time between startTime and endTime cannot be longer than 7 days.</para>
+    /// <para>- If both startTime and endTime are omitted, the most recent 7 days are</para>
+    /// <para>queried (endTime defaults to the current time, and startTime to the current time minus 7 days).</para>
+    /// <para>- If startTime is provided without endTime, endTime defaults to</para>
+    /// <para>startTime plus 7 days.</para>
+    /// <para>- If endTime is provided without startTime, startTime defaults to</para>
+    /// <para>endTime minus 7 days.</para>
+    /// <para>- If fromId is set, the data with id &gt; fromId within the queried time</para>
+    /// <para>
+    /// range will be returned. Otherwise the latest data within that range will be returned. fromId does
+    /// not extend the time range; to retrieve older records, move startTime and endTime backwards in
+    /// windows of up to 7 days.
+    /// </para>
+    /// <para>- To query isolated data, Symbol needs to be entered.</para>
+    /// <para>- The response is sorted by timestamp in descending order.</para>
+    /// </remarks>
+    /// <param name="request">The parameters of the request; all of them are optional.</param>
+    /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
+    /// <returns>The decoded response, with the rate limit counters and the headers that came with it.</returns>
+    /// <exception cref="BinanceException">The request failed; the task faults with the exception (for example <see cref="BinanceBadRequestException"/> for an error answered by the server).</exception>
+    public Task<RestApiResponse<List<QueryCrossIsolatedMarginCapitalFlowResponseInner>>> QueryCrossIsolatedMarginCapitalFlowV2Async(QueryCrossIsolatedMarginCapitalFlowV2Request? request = null, CancellationToken cancellationToken = default)
+    {
+        var r = new RestRequest("GET", "/sapi/v2/margin/capital-flow", signed: true, hasTimeUnit: false);
         request ??= new();
         r.Query("asset", request.Asset);
         r.Query("symbol", request.Symbol);

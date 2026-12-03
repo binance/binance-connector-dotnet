@@ -389,6 +389,78 @@ public class AccountApiTests
     }
 
     [Fact]
+    public async Task QueryCrossIsolatedMarginCapitalFlowV2Async()
+    {
+        const string example = """""[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}]""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var response = await client.QueryCrossIsolatedMarginCapitalFlowV2Async();
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("GET", seen.Method);
+        Assert.Equal("/sapi/v2/margin/capital-flow", seen.Path);
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task QueryCrossIsolatedMarginCapitalFlowV2WithOptionalParametersAsync()
+    {
+        const string example = """""[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}]""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new QueryCrossIsolatedMarginCapitalFlowV2Request
+        {
+            Asset = "USDT",
+            Symbol = "BTCUSDT",
+            Type = QueryCrossIsolatedMarginCapitalFlowV2Type.Transfer,
+            StartTime = 1623319461670L,
+            EndTime = 1641782889000L,
+            FromId = 1L,
+            Limit = 500L,
+            RecvWindow = 5000L,
+        };
+
+        var response = await client.QueryCrossIsolatedMarginCapitalFlowV2Async(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("GET", seen.Method);
+        Assert.Equal("/sapi/v2/margin/capital-flow", seen.Path);
+        Assert.Equal("USDT", seen.Param("asset"));
+        Assert.Equal("BTCUSDT", seen.Param("symbol"));
+        Assert.Equal("TRANSFER", seen.Param("type"));
+        Assert.Equal("1623319461670", seen.Param("startTime"));
+        Assert.Equal("1641782889000", seen.Param("endTime"));
+        Assert.Equal("1", seen.Param("fromId"));
+        Assert.Equal("500", seen.Param("limit"));
+        Assert.Equal("5000", seen.Param("recvWindow"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task QueryCrossIsolatedMarginCapitalFlowV2BadRequestAsync()
+    {
+        using var server = new Loopback(_ => Loopback.BadRequest);
+        using var client = Client(server);
+
+        var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.QueryCrossIsolatedMarginCapitalFlowV2Async());
+
+        Assert.Equal(400, error.HttpStatus);
+        Assert.Equal(-1102, error.Code);
+    }
+
+    [Fact]
     public async Task QueryCrossMarginAccountDetailsAsync()
     {
         const string example = """""{"created":true,"borrowEnabled":true,"marginLevel":"11.64405625","collateralMarginLevel":"3.2","totalAssetOfBtc":"6.82728457","totalLiabilityOfBtc":"0.58633215","totalNetAssetOfBtc":"6.24095242","TotalCollateralValueInUSDT":"5.82728457","tradeEnabled":true,"transferInEnabled":true,"transferOutEnabled":true,"accountType":"MARGIN_1","userAssets":[{"asset":"BTC","borrowed":"0.00000000","free":"0.00499500","interest":"0.00000000","locked":"0.00000000","netAsset":"0.00499500"}]}""""";

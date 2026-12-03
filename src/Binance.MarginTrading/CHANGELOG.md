@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.1.0 - 2026-12-03
+
+### Added (1)
+
+#### REST API
+
+- `QueryCrossIsolatedMarginCapitalFlowV2Async()` (`GET /sapi/v2/margin/capital-flow`)
+
+### Changed (1)
+
+#### REST API
+
+- Added response schema `QueryCrossIsolatedMarginCapitalFlowV2Response`
+
 ## 2.0.0 - 2026-12-02
 
 **Margin Trading**

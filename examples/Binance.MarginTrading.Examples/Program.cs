@@ -18,6 +18,7 @@ internal static class Program
         ["RestApi/Account/GetBnbBurnStatus"] = global::Binance.MarginTrading.Examples.RestApi.Account.GetBnbBurnStatus.Main,
         ["RestApi/Account/GetSummaryOfMarginAccount"] = global::Binance.MarginTrading.Examples.RestApi.Account.GetSummaryOfMarginAccount.Main,
         ["RestApi/Account/QueryCrossIsolatedMarginCapitalFlow"] = global::Binance.MarginTrading.Examples.RestApi.Account.QueryCrossIsolatedMarginCapitalFlow.Main,
+        ["RestApi/Account/QueryCrossIsolatedMarginCapitalFlowV2"] = global::Binance.MarginTrading.Examples.RestApi.Account.QueryCrossIsolatedMarginCapitalFlowV2.Main,
         ["RestApi/Account/QueryCrossMarginAccountDetails"] = global::Binance.MarginTrading.Examples.RestApi.Account.QueryCrossMarginAccountDetails.Main,
         ["RestApi/Account/QueryCrossMarginFeeData"] = global::Binance.MarginTrading.Examples.RestApi.Account.QueryCrossMarginFeeData.Main,
         ["RestApi/Account/QueryEnabledIsolatedMarginAccountLimit"] = global::Binance.MarginTrading.Examples.RestApi.Account.QueryEnabledIsolatedMarginAccountLimit.Main,
