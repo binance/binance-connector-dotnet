@@ -391,7 +391,7 @@ public class AccountApiTests
     [Fact]
     public async Task QueryCrossIsolatedMarginCapitalFlowV2Async()
     {
-        const string example = """""[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}]""""";
+        const string example = """""{"rows":[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}],"nextFromId":198349527891}""""";
 
         using var server = new Loopback(_ => (200, example));
         using var client = Client(server);
@@ -411,7 +411,7 @@ public class AccountApiTests
     [Fact]
     public async Task QueryCrossIsolatedMarginCapitalFlowV2WithOptionalParametersAsync()
     {
-        const string example = """""[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}]""""";
+        const string example = """""{"rows":[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}],"nextFromId":198349527891}""""";
 
         using var server = new Loopback(_ => (200, example));
         using var client = Client(server);

@@ -61,6 +61,7 @@ namespace Binance.MarginTrading.RestApi;
 [JsonSerializable(typeof(MarginAccountNewOtocoResponse), TypeInfoPropertyName = "MarginAccountNewOtocoResponse")]
 [JsonSerializable(typeof(MarginManualLiquidationResponse), TypeInfoPropertyName = "MarginManualLiquidationResponse")]
 [JsonSerializable(typeof(QueryBorrowRepayRecordsInMarginAccountResponse), TypeInfoPropertyName = "QueryBorrowRepayRecordsInMarginAccountResponse")]
+[JsonSerializable(typeof(QueryCrossIsolatedMarginCapitalFlowV2Response), TypeInfoPropertyName = "QueryCrossIsolatedMarginCapitalFlowV2Response")]
 [JsonSerializable(typeof(QueryCrossMarginAccountDetailsResponse), TypeInfoPropertyName = "QueryCrossMarginAccountDetailsResponse")]
 [JsonSerializable(typeof(QueryEnabledIsolatedMarginAccountLimitResponse), TypeInfoPropertyName = "QueryEnabledIsolatedMarginAccountLimitResponse")]
 [JsonSerializable(typeof(QueryIsolatedMarginAccountInfoResponse), TypeInfoPropertyName = "QueryIsolatedMarginAccountInfoResponse")]

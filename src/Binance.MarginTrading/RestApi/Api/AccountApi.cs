@@ -411,9 +411,8 @@ public sealed partial class MarginTradingRestApi
     /// <summary>Query Cross Isolated Margin Capital Flow V2 (USER_DATA)</summary>
     /// <remarks>
     /// <para>
-    /// Query Cross Isolated Margin Capital Flow. The request parameters and the response fields are the
-    /// same as GET /sapi/v1/margin/capital-flow, and the response is sorted by timestamp in descending
-    /// order. v1 will be deprecated at a later date (date TBD); please migrate to v2.
+    /// Query Cross Isolated Margin Capital Flow. The response is sorted by id in descending order. v1 will
+    /// be deprecated at a later date (date TBD); please migrate to v2.
     /// </para>
     /// <para>Weight(IP): 100</para>
     /// <para>Security Type: USER_DATA</para>
@@ -426,20 +425,20 @@ public sealed partial class MarginTradingRestApi
     /// <para>startTime plus 7 days.</para>
     /// <para>- If endTime is provided without startTime, startTime defaults to</para>
     /// <para>endTime minus 7 days.</para>
-    /// <para>- If fromId is set, the data with id &gt; fromId within the queried time</para>
+    /// <para>- If fromId is set, the data with id &lt; fromId within the queried time</para>
     /// <para>
-    /// range will be returned. Otherwise the latest data within that range will be returned. fromId does
-    /// not extend the time range; to retrieve older records, move startTime and endTime backwards in
-    /// windows of up to 7 days.
+    /// range will be returned, sorted by id in descending order. Otherwise the latest data within that
+    /// range will be returned. fromId does not extend the time range; to retrieve older records, move
+    /// startTime and endTime backwards in windows of up to 7 days.
     /// </para>
     /// <para>- To query isolated data, Symbol needs to be entered.</para>
-    /// <para>- The response is sorted by timestamp in descending order.</para>
+    /// <para>- The response is sorted by id in descending order.</para>
     /// </remarks>
     /// <param name="request">The parameters of the request; all of them are optional.</param>
     /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
     /// <returns>The decoded response, with the rate limit counters and the headers that came with it.</returns>
     /// <exception cref="BinanceException">The request failed; the task faults with the exception (for example <see cref="BinanceBadRequestException"/> for an error answered by the server).</exception>
-    public Task<RestApiResponse<List<QueryCrossIsolatedMarginCapitalFlowResponseInner>>> QueryCrossIsolatedMarginCapitalFlowV2Async(QueryCrossIsolatedMarginCapitalFlowV2Request? request = null, CancellationToken cancellationToken = default)
+    public Task<RestApiResponse<QueryCrossIsolatedMarginCapitalFlowV2Response>> QueryCrossIsolatedMarginCapitalFlowV2Async(QueryCrossIsolatedMarginCapitalFlowV2Request? request = null, CancellationToken cancellationToken = default)
     {
         var r = new RestRequest("GET", "/sapi/v2/margin/capital-flow", signed: true, hasTimeUnit: false);
         request ??= new();
@@ -451,7 +450,7 @@ public sealed partial class MarginTradingRestApi
         r.Query("fromId", request.FromId);
         r.Query("limit", request.Limit);
         r.Query("recvWindow", request.RecvWindow);
-        return _client.SendAsync(r, MarginTradingRestApiJson.Default.ListQueryCrossIsolatedMarginCapitalFlowResponseInner, cancellationToken);
+        return _client.SendAsync(r, MarginTradingRestApiJson.Default.QueryCrossIsolatedMarginCapitalFlowV2Response, cancellationToken);
     }
 
     /// <summary>Query Cross Margin Account Details (USER_DATA)</summary>

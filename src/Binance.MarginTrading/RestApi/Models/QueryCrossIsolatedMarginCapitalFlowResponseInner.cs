@@ -42,7 +42,7 @@ public sealed class QueryCrossIsolatedMarginCapitalFlowResponseInner
     [JsonPropertyName("amount")]
     public string? Amount { get; set; }
 
-    /// <summary>note.</summary>
+    /// <summary>Note. Only returned when applicable; absent otherwise.</summary>
     [JsonPropertyName("note")]
     public string? Note { get; set; }
 }

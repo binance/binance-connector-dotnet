@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.0.0 - 2026-12-09
+
+### Changed (3)
+
+#### REST API
+
+- Modified response for `QueryCrossIsolatedMarginCapitalFlowV2Async()` (`GET /sapi/v2/margin/capital-flow`):
+  - type `array` → `object`
+  - property `nextFromId` added
+  - property `rows` added
+
+- Added response field `nextFromId`
+  - affected events:
+    - `QueryCrossIsolatedMarginCapitalFlowV2Response`
+- Added response field `rows`
+  - affected events:
+    - `QueryCrossIsolatedMarginCapitalFlowV2Response`
+
 ## 2.1.0 - 2026-12-03
 
 ### Added (1)
