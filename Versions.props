@@ -19,7 +19,7 @@
     <Version Condition="'$(MSBuildProjectName)' == 'Binance.DualInvestment'">1.0.0</Version>
     <Version Condition="'$(MSBuildProjectName)' == 'Binance.Fiat'">1.0.0</Version>
     <Version Condition="'$(MSBuildProjectName)' == 'Binance.GiftCard'">1.0.0</Version>
-    <Version Condition="'$(MSBuildProjectName)' == 'Binance.MarginTrading'">3.0.0</Version>
+    <Version Condition="'$(MSBuildProjectName)' == 'Binance.MarginTrading'">4.0.0</Version>
     <Version Condition="'$(MSBuildProjectName)' == 'Binance.Mining'">1.0.0</Version>
     <Version Condition="'$(MSBuildProjectName)' == 'Binance.Pay'">1.0.0</Version>
     <Version Condition="'$(MSBuildProjectName)' == 'Binance.Rebate'">1.0.0</Version>

@@ -72,7 +72,7 @@ public sealed class MarginAccountNewOrderResponse
 
     /// <summary>margin Buy Borrow Amount.</summary>
     [JsonPropertyName("marginBuyBorrowAmount")]
-    public long? MarginBuyBorrowAmount { get; set; }
+    public string? MarginBuyBorrowAmount { get; set; }
 
     /// <summary>margin Buy Borrow Asset.</summary>
     [JsonPropertyName("marginBuyBorrowAsset")]
