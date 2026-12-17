@@ -19,6 +19,7 @@ namespace Binance.Wallet.RestApi;
 [JsonSerializable(typeof(AssetDetailResponse), TypeInfoPropertyName = "AssetDetailResponse")]
 [JsonSerializable(typeof(AssetDividendRecordResponse), TypeInfoPropertyName = "AssetDividendRecordResponse")]
 [JsonSerializable(typeof(BrokerWithdrawResponse), TypeInfoPropertyName = "BrokerWithdrawResponse")]
+[JsonSerializable(typeof(CancelWithdrawResponse), TypeInfoPropertyName = "CancelWithdrawResponse")]
 [JsonSerializable(typeof(CheckQuestionnaireRequirementsResponse), TypeInfoPropertyName = "CheckQuestionnaireRequirementsResponse")]
 [JsonSerializable(typeof(DailyAccountSnapshotResponse), TypeInfoPropertyName = "DailyAccountSnapshotResponse")]
 [JsonSerializable(typeof(DepositAddressResponse), TypeInfoPropertyName = "DepositAddressResponse")]

@@ -512,7 +512,10 @@ public sealed partial class WalletRestApi
 
     /// <summary>Get Country List (USER_DATA)</summary>
     /// <remarks>
-    /// <para>Query the active country list for travel rule questionnaires. Currently supports AU and BR entities.</para>
+    /// <para>
+    /// Query the active country list for travel rule questionnaires. Currently supports AU, BR and KZ
+    /// entities.
+    /// </para>
     /// <para>Weight(IP): 1</para>
     /// <para>Security Type: USER_DATA</para>
     /// </remarks>
@@ -726,6 +729,14 @@ public sealed partial class WalletRestApi
     /// days.
     /// </para>
     /// <para>- If both startTime and endTimeare sent, time between startTimeand endTimemust be less than 90 days.</para>
+    /// <para>
+    /// - withdrawalStatus 7 (Pending Top-Up): the withdrawal has passed review and is waiting for hot
+    /// wallet funds. It
+    /// </para>
+    /// <para>
+    /// moves to 4 (Processing) automatically once funds are ready. To cancel it, call POST
+    /// /sapi/v1/capital/withdraw/cancel with the id from this response (not trId).
+    /// </para>
     /// </remarks>
     /// <param name="request">The parameters of the request; all of them are optional.</param>
     /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
@@ -772,6 +783,14 @@ public sealed partial class WalletRestApi
     /// <para>- Maximum support trId,txId number is 45.</para>
     /// <para>- WithdrawOrderId only support 1.</para>
     /// <para>- If responsible does not include withdrawalStatus, please input trId or txId retrieve the data.</para>
+    /// <para>
+    /// - withdrawalStatus 7 (Pending Top-Up): the withdrawal has passed review and is waiting for hot
+    /// wallet funds. It
+    /// </para>
+    /// <para>
+    /// moves to 4 (Processing) automatically once funds are ready. To cancel it, call POST
+    /// /sapi/v1/capital/withdraw/cancel with the id from this response (not trId).
+    /// </para>
     /// </remarks>
     /// <param name="request">The parameters of the request; all of them are optional.</param>
     /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>

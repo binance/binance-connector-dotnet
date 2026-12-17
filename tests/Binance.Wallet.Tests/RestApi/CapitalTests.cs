@@ -16,7 +16,7 @@ namespace Binance.Wallet.Tests.RestApi.Capital;
 public class CapitalApiTests
 {
     private static WalletRestApi Client(Loopback server) =>
-        new(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0 });
+        new(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0, Timeout = TimeSpan.FromSeconds(30) });
 
     [Fact]
     public async Task AllCoinsInformationAsync()
@@ -71,6 +71,76 @@ public class CapitalApiTests
         using var client = Client(server);
 
         var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.AllCoinsInformationAsync());
+
+        Assert.Equal(400, error.HttpStatus);
+        Assert.Equal(-1102, error.Code);
+    }
+
+    [Fact]
+    public async Task CancelWithdrawAsync()
+    {
+        const string example = """""{"success":true}""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new CancelWithdrawRequest
+        {
+            Id = "b6ae22b3aa844210a7041aee7589627c",
+        };
+
+        var response = await client.CancelWithdrawAsync(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("POST", seen.Method);
+        Assert.Equal("/sapi/v1/capital/withdraw/cancel", seen.Path);
+        Assert.Equal("b6ae22b3aa844210a7041aee7589627c", seen.Param("id"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task CancelWithdrawWithOptionalParametersAsync()
+    {
+        const string example = """""{"success":true}""""";
+
+        using var server = new Loopback(_ => (200, example));
+        using var client = Client(server);
+        var request = new CancelWithdrawRequest
+        {
+            Id = "b6ae22b3aa844210a7041aee7589627c",
+            RecvWindow = 5000L,
+        };
+
+        var response = await client.CancelWithdrawAsync(request);
+
+        var seen = Assert.Single(server.Requests);
+        Assert.Equal("POST", seen.Method);
+        Assert.Equal("/sapi/v1/capital/withdraw/cancel", seen.Path);
+        Assert.Equal("b6ae22b3aa844210a7041aee7589627c", seen.Param("id"));
+        Assert.Equal("5000", seen.Param("recvWindow"));
+        Assert.Equal("test-key", seen.Key);
+        Assert.NotNull(seen.Param("timestamp"));
+        Assert.Matches("^[0-9a-f]{64}$", seen.Param("signature"));
+        Assert.Equal(200, response.Status);
+
+        ExampleAssert.Matches(example, response.Data());
+    }
+
+    [Fact]
+    public async Task CancelWithdrawBadRequestAsync()
+    {
+        using var server = new Loopback(_ => Loopback.BadRequest);
+        using var client = Client(server);
+        var request = new CancelWithdrawRequest
+        {
+            Id = "b6ae22b3aa844210a7041aee7589627c",
+        };
+
+        var error = await Assert.ThrowsAsync<BinanceBadRequestException>(() => client.CancelWithdrawAsync(request));
 
         Assert.Equal(400, error.HttpStatus);
         Assert.Equal(-1102, error.Code);

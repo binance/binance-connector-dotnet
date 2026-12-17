@@ -16,7 +16,7 @@ namespace Binance.SubAccount.Tests.RestApi.AssetManagement;
 public class AssetManagementApiTests
 {
     private static SubAccountRestApi Client(Loopback server) =>
-        new(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0 });
+        new(new RestApiConfig { BasePath = server.Url, ApiKey = "test-key", ApiSecret = "test-secret", Retries = 0, Timeout = TimeSpan.FromSeconds(30) });
 
     [Fact]
     public async Task FuturesTransferForSubAccountAsync()

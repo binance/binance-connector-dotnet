@@ -33,7 +33,10 @@ public sealed class WithdrawHistoryV1ResponseInner
     [JsonPropertyName("coin")]
     public string? Coin { get; set; }
 
-    /// <summary>Capital withdrawal status, only available for sAPI requests</summary>
+    /// <summary>
+    /// Capital withdrawal status, only available for sAPI requests. 0: Email Sent, 1: Cancelled, 2:
+    /// Awaiting Approval, 3: Rejected, 4: Processing, 6: Completed, 7: Pending Top-Up
+    /// </summary>
     [JsonPropertyName("withdrawalStatus")]
     public long? WithdrawalStatus { get; set; }
 

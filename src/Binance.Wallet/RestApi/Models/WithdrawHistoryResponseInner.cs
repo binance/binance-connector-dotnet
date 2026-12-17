@@ -29,6 +29,10 @@ public sealed class WithdrawHistoryResponseInner
     [JsonPropertyName("coin")]
     public string? Coin { get; set; }
 
+    /// <summary>
+    /// 0: Email Sent, 1: Cancelled, 2: Awaiting Approval, 3: Rejected, 4: Processing, 6: Completed, 7:
+    /// Pending Top-Up
+    /// </summary>
     [JsonPropertyName("status")]
     public long? Status { get; set; }
 

@@ -38,6 +38,7 @@ internal static class Program
         ["RestApi/Asset/UserAsset"] = global::Binance.Wallet.Examples.RestApi.Asset.UserAsset.Main,
         ["RestApi/Asset/UserUniversalTransfer"] = global::Binance.Wallet.Examples.RestApi.Asset.UserUniversalTransfer.Main,
         ["RestApi/Capital/AllCoinsInformation"] = global::Binance.Wallet.Examples.RestApi.Capital.AllCoinsInformation.Main,
+        ["RestApi/Capital/CancelWithdraw"] = global::Binance.Wallet.Examples.RestApi.Capital.CancelWithdraw.Main,
         ["RestApi/Capital/DepositAddress"] = global::Binance.Wallet.Examples.RestApi.Capital.DepositAddress.Main,
         ["RestApi/Capital/DepositHistory"] = global::Binance.Wallet.Examples.RestApi.Capital.DepositHistory.Main,
         ["RestApi/Capital/FetchDepositAddressListWithNetwork"] = global::Binance.Wallet.Examples.RestApi.Capital.FetchDepositAddressListWithNetwork.Main,

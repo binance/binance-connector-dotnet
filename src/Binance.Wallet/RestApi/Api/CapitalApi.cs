@@ -17,6 +17,14 @@ public sealed class AllCoinsInformationRequest
     public long? RecvWindow { get; init; }
 }
 
+public sealed class CancelWithdrawRequest
+{
+    /// <summary>Withdrawal id</summary>
+    public required string Id { get; init; }
+
+    public long? RecvWindow { get; init; }
+}
+
 public sealed class DepositAddressRequest
 {
     /// <summary>coin refers to the parent network address format that the address is using</summary>
@@ -181,7 +189,10 @@ public sealed class WithdrawHistoryRequest
     /// </summary>
     public string? WithdrawOrderId { get; init; }
 
-    /// <summary>0(0: Email Sent, 2: Awaiting Approval 3: Rejected 4: Processing 6: Completed)</summary>
+    /// <summary>
+    /// 0(0: Email Sent, 1: Cancelled, 2: Awaiting Approval, 3: Rejected, 4: Processing, 6: Completed, 7:
+    /// Pending Top-Up)
+    /// </summary>
     public long? Status { get; init; }
 
     /// <summary>Default: 0</summary>
@@ -222,6 +233,54 @@ public sealed partial class WalletRestApi
         request ??= new();
         r.Query("recvWindow", request.RecvWindow);
         return _client.SendAsync(r, WalletRestApiJson.Default.ListAllCoinsInformationResponseInner, cancellationToken);
+    }
+
+    /// <summary>Cancel Withdraw (USER_DATA)</summary>
+    /// <remarks>
+    /// <para>Cancel a withdrawal in status 7 (Pending Top-Up) (USER_DATA)</para>
+    /// <para>Weight(UID): 900</para>
+    /// <para>Security Type: USER_DATA</para>
+    /// <para>Notes:</para>
+    /// <para>- The API key must have withdrawals enabled (enableWithdrawals).</para>
+    /// <para>
+    /// - Only a withdrawal in status 7 (Pending Top-Up) can be cancelled. After cancellation its status
+    /// becomes 1
+    /// </para>
+    /// <para>(Cancelled) and the funds are unfrozen. A withdrawal in any other status returns -4107.</para>
+    /// <para>
+    /// - id is the withdrawal id: the id returned by POST /sapi/v1/capital/withdraw/apply, or the id field
+    /// in
+    /// </para>
+    /// <para>GET /sapi/v1/capital/withdraw/history.</para>
+    /// <para>- For travel rule withdrawals (POST /sapi/v1/localentity/withdraw/apply and</para>
+    /// <para>
+    /// POST /sapi/v1/localentity/broker/withdraw/apply), use the id field in GET
+    /// /sapi/v1/localentity/withdraw/history or GET /sapi/v2/localentity/withdraw/history. trId is not
+    /// accepted.
+    /// </para>
+    /// <para>- Sub-accounts cannot use this endpoint (-4006).</para>
+    /// <para>Response Notes: Error codes:</para>
+    /// <para>- -1102 Mandatory parameter 'id' was not sent, was empty/null, or malformed.</para>
+    /// <para>- -31002 Illegal parameter.</para>
+    /// <para>- 4 Service load is too heavy. Please try again later. (HTTP 503)</para>
+    /// <para>- -4006 Support main account only.</para>
+    /// <para>- -4029 The withdrawal record does not exist.</para>
+    /// <para>- -9000 FILTER_UNKNOWN_FAILURE</para>
+    /// <para>- -4107 The current withdrawal status does not allow cancellation.</para>
+    /// <para>- -4031 Cancellation failed.</para>
+    /// <para>- -1000 An unknown error occurred while processing the request.</para>
+    /// </remarks>
+    /// <param name="request">The parameters of the request.</param>
+    /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
+    /// <returns>The decoded response, with the rate limit counters and the headers that came with it.</returns>
+    /// <exception cref="BinanceException">The request failed; the task faults with the exception (for example <see cref="BinanceBadRequestException"/> for an error answered by the server).</exception>
+    public Task<RestApiResponse<CancelWithdrawResponse>> CancelWithdrawAsync(CancelWithdrawRequest request, CancellationToken cancellationToken = default)
+    {
+        var r = new RestRequest("POST", "/sapi/v1/capital/withdraw/cancel", signed: true, hasTimeUnit: false);
+        if (request is null) return Task.FromException<RestApiResponse<CancelWithdrawResponse>>(new ArgumentNullException(nameof(request)));
+        r.Query("id", request.Id);
+        r.Query("recvWindow", request.RecvWindow);
+        return _client.SendAsync(r, WalletRestApiJson.Default.CancelWithdrawResponse, cancellationToken);
     }
 
     /// <summary>Deposit Address(supporting network) (USER_DATA)</summary>
@@ -421,6 +480,15 @@ public sealed partial class WalletRestApi
     /// default.
     /// </para>
     /// <para>- Maximum support idList number is 45.</para>
+    /// <para>
+    /// - Status 7 (Pending Top-Up): the withdrawal has passed review and is waiting for hot wallet funds.
+    /// It will move to
+    /// </para>
+    /// <para>
+    /// 4 (Processing) automatically once funds are ready. Funds stay frozen in the meantime. A withdrawal
+    /// in status 7 can be cancelled via POST /sapi/v1/capital/withdraw/cancel (status becomes 1). It may
+    /// also be rejected (status becomes 3).
+    /// </para>
     /// </remarks>
     /// <param name="request">The parameters of the request; all of them are optional.</param>
     /// <param name="cancellationToken">Cancels the request in flight; the task then ends as cancelled.</param>
